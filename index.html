@@ -1,750 +1,442 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090d18">
 <title>NEXUS | Personal Cloud</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  background: #090d18;
-  color: #e8edff;
-  font-family: Arial, sans-serif;
-}
-
-header {
-  padding: 22px 6%;
-  border-bottom: 1px solid #273047;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.logo {
-  color: #8ca5ff;
-  letter-spacing: 5px;
-  font-size: 25px;
-  font-weight: bold;
-}
-
-main {
-  max-width: 1050px;
-  margin: 50px auto;
-  padding: 0 22px;
-}
-
-h2 { margin-top: 35px; }
-p { color: #9da9c3; line-height: 1.6; }
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
-  gap: 17px;
-  margin-top: 22px;
-}
-
-.card {
-  background: #121a2b;
-  border: 1px solid #293650;
-  border-radius: 13px;
-  padding: 22px;
-}
-
-.card h3 { color: #9bb0ff; }
-
-.online { color: #68e6a3; }
-.planned { color: #f2c879; }
-
-button {
-  background: #637ff5;
-  color: white;
-  border: 0;
-  border-radius: 7px;
-  padding: 11px 16px;
-  cursor: pointer;
-  margin: 4px;
-}
-
-button:hover { opacity: .85; }
-
-.secondary {
-  background: #26334c;
-}
-
-.danger {
-  background: #9d3948;
-}
-
-input, select {
-  width: 100%;
-  padding: 12px;
-  margin: 7px 0 15px;
-  background: #0c1424;
-  border: 1px solid #35425c;
-  border-radius: 7px;
-  color: white;
-}
-
-label {
-  color: #b7c2dc;
-  font-size: 14px;
-}
-
-.panel {
-  background: #121a2b;
-  border: 1px solid #293650;
-  border-radius: 13px;
-  padding: 24px;
-  margin-top: 25px;
-}
-
-.hidden { display: none !important; }
-
-.muted {
-  color: #8390aa;
-  font-size: 13px;
-}
-
-#message {
-  color: #9bb0ff;
-  margin: 15px 0;
-}
-
-.actions {
-  margin-top: 15px;
-}
-
-footer {
-  text-align: center;
-  padding: 35px;
-  color: #64718d;
-}
-
-@media(max-width:600px) {
-  header { padding: 18px; }
-  main { margin-top: 30px; }
-}
+:root{--bg:#090d18;--panel:#111a2b;--panel2:#0d1524;--line:#273650;--text:#e8edff;--muted:#91a0bd;--blue:#718cff;--green:#65e6a2;--amber:#f1c879;--red:#ff7888}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif}button,input,select{font:inherit}button{border:0;border-radius:8px;padding:10px 14px;background:var(--blue);color:white;cursor:pointer;font-weight:600}button:hover{filter:brightness(1.1)}button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:#263650}.danger{background:#963d50}.small{padding:7px 10px;font-size:12px}.hidden{display:none!important}.muted{color:var(--muted)}.tiny{font-size:12px;color:var(--muted)}header{height:72px;padding:0 28px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;background:#0b1120;position:sticky;top:0;z-index:5}.logo{font-size:23px;letter-spacing:5px;font-weight:800;color:#9db0ff}.topright{display:flex;align-items:center;gap:14px}.pill{border:1px solid var(--line);border-radius:30px;padding:7px 11px;font-size:12px;color:var(--muted)}main{max-width:1400px;margin:0 auto;padding:30px 24px}.hero{padding:24px 0 12px}.eyebrow{letter-spacing:3px;font-size:11px;color:#8ea4ff;font-weight:700}.hero h1{font-size:clamp(28px,4vw,42px);margin:10px 0}.hero p{color:var(--muted);max-width:650px;line-height:1.6}.panel,.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}.panel{margin:18px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:16px 0}.stat{font-size:28px;font-weight:750;margin:9px 0}.card h3{margin:0 0 8px;color:#a9baff}.card p{color:var(--muted);line-height:1.5}.status{font-size:12px;color:var(--green)}.warning{color:var(--amber)}.error{color:var(--red)}.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:22px;margin-top:24px}.sidebar{align-self:start;position:sticky;top:92px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px}.navbtn{display:block;width:100%;text-align:left;background:transparent;color:#b7c3df;margin:3px 0;padding:11px 12px}.navbtn.active,.navbtn:hover{background:#1b2943;color:white}.view h2{margin:5px 0 6px}.viewhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.field label{display:block;font-size:13px;color:#b7c3dc;margin:5px 0}.field input,.field select,.field textarea,input,select{width:100%;padding:11px 12px;margin:6px 0 12px;background:#0a1221;border:1px solid #35445f;border-radius:8px;color:white}.field textarea{min-height:80px;resize:vertical}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{max-width:100%}.tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:520px}th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line);font-size:13px}th{color:#9eafd2;font-weight:600}td{color:#dce5fa}.empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:10px}.auth{max-width:480px;margin:35px auto}.auth h2{margin-top:0}.auth input{margin-bottom:13px}.fileitem{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border-bottom:1px solid var(--line)}.fileitem:last-child{border-bottom:0}.filemeta{min-width:0}.filemeta strong{display:block;overflow-wrap:anywhere}.notice{padding:12px 14px;border:1px solid #344666;background:#101d32;border-radius:9px;color:#b9c9ed;font-size:13px;line-height:1.5}.message{min-height:20px;color:#a9baff;font-size:13px;margin:8px 0}.meter{height:8px;background:#26334c;border-radius:10px;overflow:hidden}.meter span{display:block;height:100%;width:0;background:var(--blue)}footer{text-align:center;color:#66738e;padding:35px 15px;font-size:12px}
+@media(max-width:760px){header{padding:0 16px}.layout{grid-template-columns:1fr}.sidebar{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}.navbtn{font-size:12px;padding:10px}.maincontent{min-width:0}main{padding:22px 14px}.topright .pill{display:none}}
 </style>
 </head>
-
 <body>
-
 <header>
   <div class="logo">NEXUS</div>
-  <div id="accountStatus" class="muted">PUBLIC CLOUD</div>
+  <div class="topright"><span class="pill" id="accountStatus">PUBLIC CLOUD</span><span class="tiny" id="topEmail"></span></div>
 </header>
-
 <main>
-
-  <p>YOUR DIGITAL INFRASTRUCTURE</p>
-  <h1>Welcome to NEXUS.</h1>
-  <p>Your personal space for applications, data and digital projects.</p>
-
-  <section>
-    <h2>Cloud Services</h2>
-    <p>Services published on NEXUS.</p>
-    <div id="services" class="grid">
-      <p>Loading services...</p>
-    </div>
+  <section class="hero">
+    <div class="eyebrow">YOUR DIGITAL INFRASTRUCTURE</div>
+    <h1>Welcome to NEXUS.</h1>
+    <p>Your personal space for applications, files, data and digital projects.</p>
   </section>
 
-  <section class="panel" id="authPanel">
+  <section id="publicArea" class="panel">
+    <div class="viewhead"><div><h2>Cloud Services</h2><p class="muted">Services published on NEXUS.</p></div></div>
+    <div id="publicServices" class="grid"><div class="empty">Connecting to NEXUS...</div></div>
+  </section>
+
+  <section id="authPanel" class="panel auth">
     <h2>Administrator Access</h2>
-    <p class="muted">
-      Sign in to manage your personal cloud services.
-    </p>
-
+    <p class="muted">Sign in to access your personal cloud workspace.</p>
     <form id="authForm">
-      <label>Email address</label>
-      <input id="email" type="email" required
-             placeholder="you@example.com">
-
-      <label>Password</label>
-      <input id="password" type="password" required
-             minlength="8" placeholder="Minimum 8 characters">
-
-      <button type="submit" id="authButton">
-        Sign in
-      </button>
-
-      <button type="button" class="secondary"
-              id="signupButton">
-        Create account
-      </button>
+      <label>Email address</label><input id="email" type="email" autocomplete="username" required placeholder="you@example.com">
+      <label>Password</label><input id="password" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters">
+      <div class="row"><button type="submit" id="loginButton">Sign in</button><button type="button" class="secondary" id="signupButton">Create account</button></div>
     </form>
-
-    <p id="message" role="status"></p>
+    <div id="authMessage" class="message" role="status"></div>
+    <p class="tiny">Use the account you created in Supabase. If email confirmation is enabled, confirm your email before signing in.</p>
   </section>
 
-  <section id="adminPanel" class="hidden">
+  <section id="workspace" class="hidden">
+    <div class="layout">
+      <aside class="sidebar" aria-label="NEXUS navigation">
+        <button class="navbtn active" data-view="dashboard">◈ Overview</button>
+        <button class="navbtn" data-view="storage">▤ Storage</button>
+        <button class="navbtn" data-view="apps">▣ Applications</button>
+        <button class="navbtn" data-view="services">◇ Services</button>
+        <button class="navbtn" data-view="database">▦ Database</button>
+        <button class="navbtn" data-view="api">⌘ API Centre</button>
+        <button class="navbtn" data-view="security">⬡ Security</button>
+        <button class="navbtn" data-view="settings">⚙ Settings</button>
+      </aside>
 
-    <div class="panel">
-      <h2>Administrator Dashboard</h2>
-      <p>You are signed in. Manage your NEXUS services here.</p>
-      <button id="logoutButton" class="danger">
-        Sign out
-      </button>
-    </div>
+      <div class="maincontent">
+        <section class="view" id="view-dashboard">
+          <div class="viewhead"><div><h2>Command overview</h2><p class="muted">Your personal cloud at a glance.</p></div><button class="secondary" id="refreshButton">Refresh status</button></div>
+          <div class="grid">
+            <div class="card"><div class="muted">Stored files</div><div class="stat" id="statFiles">—</div><div class="tiny">In your private storage</div></div>
+            <div class="card"><div class="muted">Applications</div><div class="stat" id="statApps">—</div><div class="tiny">Saved application links</div></div>
+            <div class="card"><div class="muted">Cloud services</div><div class="stat" id="statServices">—</div><div class="tiny">Your service records</div></div>
+            <div class="card"><div class="muted">Account</div><div class="stat" style="font-size:18px" id="statAccount">Active</div><div class="tiny">Authenticated session</div></div>
+          </div>
+          <div class="panel"><h3>Infrastructure health</h3><div id="healthList" class="muted">Checking connections...</div></div>
+          <div class="notice">NEXUS uses GitHub Pages for the website and Supabase for authentication, database and private file storage. Your laptop does not need to stay switched on.</div>
+        </section>
 
-    <div class="panel">
-      <h2 id="formTitle">Add a service</h2>
+        <section class="view hidden" id="view-storage">
+          <div class="viewhead"><div><h2>Personal storage</h2><p class="muted">Upload and manage files in your private cloud bucket.</p></div></div>
+          <div class="panel">
+            <h3>Upload files</h3>
+            <input type="file" id="fileInput" multiple>
+            <div class="row"><button id="uploadButton">Upload selected files</button><button class="secondary" id="reloadFiles">Refresh files</button></div>
+            <div id="storageMessage" class="message"></div>
+          </div>
+          <div class="panel"><div class="viewhead"><h3>Your files</h3><span class="tiny" id="storageCount">0 files</span></div><div id="fileList"><div class="empty">No files loaded.</div></div></div>
+          <p class="tiny">Files are private. Download links are generated only when you request a download.</p>
+        </section>
 
-      <form id="serviceForm">
+        <section class="view hidden" id="view-apps">
+          <div class="viewhead"><div><h2>Application hub</h2><p class="muted">Keep your web applications in one launchpad.</p></div></div>
+          <div class="panel">
+            <h3 id="appFormTitle">Add an application</h3>
+            <form id="appForm">
+              <div class="formgrid">
+                <div class="field"><label>Application name</label><input id="appName" required placeholder="My dashboard"></div>
+                <div class="field"><label>Application URL</label><input id="appUrl" type="url" required placeholder="https://example.com"></div>
+                <div class="field"><label>Category</label><input id="appCategory" placeholder="Productivity, analytics..."></div>
+              </div>
+              <div class="field"><label>Description</label><textarea id="appDescription" placeholder="What does this application do?"></textarea></div>
+              <div class="row"><button type="submit" id="appSaveButton">Save application</button><button type="button" class="secondary hidden" id="appCancelButton">Cancel</button></div>
+            </form>
+            <div id="appMessage" class="message"></div>
+          </div>
+          <div class="grid" id="appList"><div class="empty">No applications added yet.</div></div>
+        </section>
 
-        <label>Service name</label>
-        <input id="serviceName" required
-               placeholder="Example: File Storage">
+        <section class="view hidden" id="view-services">
+          <div class="viewhead"><div><h2>Cloud services</h2><p class="muted">Manage the services shown on your public NEXUS homepage.</p></div></div>
+          <div class="panel">
+            <h3 id="serviceFormTitle">Add a service</h3>
+            <form id="serviceForm">
+              <div class="formgrid">
+                <div class="field"><label>Service name</label><input id="serviceName" required placeholder="Example: File Storage"></div>
+                <div class="field"><label>Status</label><select id="serviceStatus"><option value="online">Online</option><option value="planned">Planned</option><option value="maintenance">Maintenance</option></select></div>
+              </div>
+              <div class="field"><label>Description</label><textarea id="serviceDescription" placeholder="Describe your service"></textarea></div>
+              <label class="tiny"><input type="checkbox" id="servicePublic" checked style="width:auto"> Make publicly visible</label>
+              <div class="row"><button type="submit" id="serviceSaveButton">Add service</button><button type="button" class="secondary hidden" id="serviceCancelButton">Cancel editing</button></div>
+            </form>
+            <div id="serviceMessage" class="message"></div>
+          </div>
+          <div class="panel"><h3>Manage services</h3><div id="manageServices"><div class="empty">Loading services...</div></div></div>
+        </section>
 
-        <label>Description</label>
-        <input id="serviceDescription"
-               placeholder="Describe your service">
+        <section class="view hidden" id="view-database">
+          <div class="viewhead"><div><h2>Database</h2><p class="muted">Your Supabase PostgreSQL data layer.</p></div><button class="secondary" id="dbCheckButton">Test connection</button></div>
+          <div class="panel"><h3>Database connection</h3><div id="dbStatus" class="muted">Connection status will appear here.</div></div>
+          <div class="panel"><h3>NEXUS tables</h3><div class="tablewrap"><table><thead><tr><th>Table</th><th>Purpose</th><th>Access</th></tr></thead><tbody><tr><td>services</td><td>Public service cards and owner management</td><td>Row-level security</td></tr><tr><td>nexus_apps</td><td>Your application launcher records</td><td>Owner only</td></tr><tr><td>nexus_api_links</td><td>Saved API endpoint directory</td><td>Owner only</td></tr><tr><td>storage.objects</td><td>Private uploaded files</td><td>Owner folder only</td></tr></tbody></table></div><p class="tiny">This panel checks connectivity; it is not a SQL console.</p></div>
+        </section>
 
-        <label>Status</label>
-        <select id="serviceStatus">
-          <option value="online">Online</option>
-          <option value="planned">Planned</option>
-          <option value="maintenance">Maintenance</option>
-        </select>
+        <section class="view hidden" id="view-api">
+          <div class="viewhead"><div><h2>API Centre</h2><p class="muted">Keep a private directory of APIs and endpoint links.</p></div></div>
+          <div class="notice">This directory stores endpoint information. It does not automatically deploy backend code or create API endpoints. Use Supabase Edge Functions or another serverless platform to build actual APIs.</div>
+          <div class="panel">
+            <h3>Add an API endpoint</h3>
+            <form id="apiForm">
+              <div class="formgrid">
+                <div class="field"><label>Endpoint name</label><input id="apiName" required placeholder="Customer API"></div>
+                <div class="field"><label>HTTP method</label><select id="apiMethod"><option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option></select></div>
+                <div class="field"><label>Endpoint URL</label><input id="apiUrl" type="url" required placeholder="https://..."></div>
+              </div>
+              <div class="field"><label>Description</label><textarea id="apiDescription" placeholder="What does this endpoint do?"></textarea></div>
+              <button type="submit">Save endpoint</button>
+            </form>
+            <div id="apiMessage" class="message"></div>
+          </div>
+          <div class="panel"><h3>Saved endpoints</h3><div id="apiList"><div class="empty">No endpoints saved.</div></div></div>
+        </section>
 
-        <label>
-          <input type="checkbox" id="servicePublic"
-                 checked style="width:auto;margin-right:8px">
-          Make this service publicly visible
-        </label>
+        <section class="view hidden" id="view-security">
+          <div class="viewhead"><div><h2>Security centre</h2><p class="muted">Account and access information.</p></div></div>
+          <div class="grid">
+            <div class="card"><h3>Authentication</h3><p id="securityAuth">Checking session...</p></div>
+            <div class="card"><h3>Database protection</h3><p>Row-level security policies are configured by the SQL setup.</p></div>
+            <div class="card"><h3>File privacy</h3><p>Storage bucket is private; user files are isolated by account folder.</p></div>
+          </div>
+          <div class="notice">Never publish your Supabase secret/service-role key. The browser uses only the publishable key; database and storage policies enforce access. Disable public sign-ups in Supabase after creating your own account if this is a single-owner cloud.</div>
+        </section>
 
-        <br><br>
-
-        <button type="submit" id="saveButton">
-          Add service
-        </button>
-
-        <button type="button" id="cancelButton"
-                class="secondary hidden">
-          Cancel editing
-        </button>
-
-      </form>
-
-      <p id="adminMessage" role="status"></p>
-    </div>
-
-    <div class="panel">
-      <h2>Manage Services</h2>
-      <div id="manageServices">
-        <p>Loading your services...</p>
+        <section class="view hidden" id="view-settings">
+          <div class="viewhead"><div><h2>Settings</h2><p class="muted">Your NEXUS account and session.</p></div></div>
+          <div class="panel"><h3>Account</h3><p id="settingsEmail" class="muted"></p><button class="danger" id="logoutButton">Sign out</button></div>
+          <div class="panel"><h3>Infrastructure</h3><p class="muted">Frontend: GitHub Pages<br>Authentication and database: Supabase<br>File storage: Supabase Storage</p></div>
+        </section>
       </div>
     </div>
-
   </section>
-
 </main>
-
-<footer>
-  NEXUS · Personal Cloud Infrastructure · 2026
-</footer>
+<footer>NEXUS · Personal Cloud Infrastructure · 2026</footer>
 
 <script>
-// ========================================
-// SUPABASE CONFIGURATION
-// ========================================
+/* =========================================================
+   NEXUS CONFIGURATION
+   Paste your existing Supabase Project URL and publishable key.
+   Never use a secret/service_role key in this public file.
+   ========================================================= */
+const SUPABASE_URL = "PASTE_YOUR_SUPABASE_PROJECT_URL";
+const SUPABASE_KEY = "PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY";
+const STORAGE_BUCKET = "nexus-files";
 
-const SUPABASE_URL = "https://eijuvurefihosfgxzpab.supabase.co";
-const SUPABASE_KEY = "sb_publishable_Z4Q5hVyPgn_ymU0eH0H2Jw_ZCbh7D7G";
-
-const db = supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
+const $ = id => document.getElementById(id);
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let currentUser = null;
-let editingId = null;
+let editingServiceId = null;
+let editingAppId = null;
 
-// ========================================
-// ELEMENTS
-// ========================================
-
-const servicesContainer =
-  document.getElementById("services");
-
-const manageContainer =
-  document.getElementById("manageServices");
-
-const authPanel =
-  document.getElementById("authPanel");
-
-const adminPanel =
-  document.getElementById("adminPanel");
-
-const message =
-  document.getElementById("message");
-
-const adminMessage =
-  document.getElementById("adminMessage");
-
-// ========================================
-// AUTHENTICATION DISPLAY
-// ========================================
-
+function say(id, text, kind="") {
+  const el = $(id); if (!el) return;
+  el.textContent = text; el.className = "message " + kind;
+}
+function safeText(tag, value, className) {
+  const el = document.createElement(tag);
+  el.textContent = value ?? "";
+  if (className) el.className = className;
+  return el;
+}
+function formatBytes(bytes) {
+  if (!Number.isFinite(bytes) || bytes <= 0) return "0 B";
+  const units = ["B","KB","MB","GB"];
+  const i = Math.min(Math.floor(Math.log(bytes)/Math.log(1024)), units.length-1);
+  return (bytes/Math.pow(1024,i)).toFixed(i ? 1 : 0) + " " + units[i];
+}
+function validConfig() {
+  return SUPABASE_URL.startsWith("https://") &&
+    !SUPABASE_URL.includes("PASTE_") &&
+    SUPABASE_KEY.length > 20 &&
+    !SUPABASE_KEY.includes("PASTE_");
+}
 function showAccount() {
   const loggedIn = Boolean(currentUser);
+  $("accountStatus").textContent = loggedIn ? "● PRIVATE WORKSPACE" : "● PUBLIC CLOUD";
+  $("topEmail").textContent = currentUser?.email || "";
+  $("authPanel").classList.toggle("hidden", loggedIn);
+  $("workspace").classList.toggle("hidden", !loggedIn);
+  $("publicArea").classList.toggle("hidden", loggedIn);
+  if (loggedIn) {
+    $("settingsEmail").textContent = currentUser.email || "Signed-in account";
+    $("securityAuth").textContent = "Authenticated as " + (currentUser.email || "account");
+    showView("dashboard");
+  }
+}
+function showView(name) {
+  document.querySelectorAll(".view").forEach(v => v.classList.add("hidden"));
+  const target = $("view-" + name);
+  if (target) target.classList.remove("hidden");
+  document.querySelectorAll(".navbtn").forEach(b => b.classList.toggle("active", b.dataset.view === name));
+  if (name === "storage") loadFiles();
+  if (name === "apps") loadApps();
+  if (name === "services") loadAdminServices();
+  if (name === "api") loadApiLinks();
+  if (name === "dashboard") refreshDashboard();
+}
+document.querySelectorAll(".navbtn").forEach(b => b.addEventListener("click", () => showView(b.dataset.view)));
 
-  authPanel.classList.toggle("hidden", loggedIn);
-  adminPanel.classList.toggle("hidden", !loggedIn);
-
-  document.getElementById("accountStatus").textContent =
-    loggedIn ? "● ADMINISTRATOR" : "● PUBLIC CLOUD";
+async function loadPublicServices() {
+  if (!validConfig()) { $("publicServices").textContent = "Add your Supabase URL and publishable key in the configuration section."; return; }
+  const {data,error} = await db.from("services").select("name,description,status").eq("is_public",true).order("created_at",{ascending:false});
+  const host = $("publicServices"); host.replaceChildren();
+  if (error) { host.append(safeText("p","Unable to load services: "+error.message)); return; }
+  if (!data?.length) { host.append(safeText("p","No published services yet.","muted")); return; }
+  data.forEach(s => {
+    const card = document.createElement("div"); card.className = "card";
+    card.append(safeText("h3",s.name),safeText("p",s.description || ""),safeText("div","● "+s.status,s.status==="online"?"status":"warning"));
+    host.append(card);
+  });
 }
 
-// ========================================
-// SIGN UP
-// ========================================
-
-document.getElementById("signupButton")
-.addEventListener("click", async () => {
-
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-
-  if (!email || password.length < 8) {
-    message.textContent =
-      "Enter a valid email and password of at least 8 characters.";
-    return;
-  }
-
-  message.textContent = "Creating account...";
-
-  const { data, error } = await db.auth.signUp({
-    email,
-    password
-  });
-
-  if (error) {
-    message.textContent = error.message;
-    return;
-  }
-
-  if (data.session) {
-    message.textContent = "Account created successfully.";
-  } else {
-    message.textContent =
-      "Account created. Check your email to confirm it, then sign in.";
-  }
+$("authForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!validConfig()) return say("authMessage","Add your Supabase URL and publishable key first.","error");
+  $("loginButton").disabled = true; say("authMessage","Signing in...");
+  const {error} = await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+  $("loginButton").disabled = false;
+  say("authMessage",error ? error.message : "Signed in successfully.",error?"error":"");
+});
+$("signupButton").addEventListener("click", async () => {
+  if (!validConfig()) return say("authMessage","Add your Supabase URL and publishable key first.","error");
+  const email = $("email").value.trim(), password = $("password").value;
+  if (!email || password.length < 8) return say("authMessage","Enter a valid email and password of at least 8 characters.","error");
+  say("authMessage","Creating account...");
+  const {data,error} = await db.auth.signUp({email,password});
+  say("authMessage",error ? error.message : (data.session ? "Account created and signed in." : "Account created. Check your email to confirm it, then sign in."),error?"error":"");
+});
+$("logoutButton").addEventListener("click", async () => {
+  const {error} = await db.auth.signOut();
+  if (error) alert(error.message);
 });
 
-// ========================================
-// SIGN IN
-// ========================================
-
-document.getElementById("authForm")
-.addEventListener("submit", async (event) => {
-
-  event.preventDefault();
-
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-
-  message.textContent = "Signing in...";
-
-  const { error } = await db.auth.signInWithPassword({
-    email,
-    password
-  });
-
-  if (error) {
-    message.textContent = error.message;
-    return;
-  }
-
-  message.textContent = "Login successful.";
-});
-
-// ========================================
-// SIGN OUT
-// ========================================
-
-document.getElementById("logoutButton")
-.addEventListener("click", async () => {
-
-  const { error } = await db.auth.signOut();
-
-  if (error) {
-    adminMessage.textContent = error.message;
-  }
-});
-
-// ========================================
-// INITIAL SERVICES FOR NEW ADMINS
-// ========================================
-
-async function seedServices() {
-
+async function refreshDashboard() {
   if (!currentUser) return;
-
-  const { data, error } = await db
-    .from("services")
-    .select("id")
-    .eq("owner_id", currentUser.id);
-
-  if (error) {
-    adminMessage.textContent = error.message;
-    return;
-  }
-
-  if (data.length > 0) return;
-
-  const defaults = [
-    {
-      name: "Personal Website",
-      description: "NEXUS homepage",
-      status: "online",
-      is_public: true,
-      owner_id: currentUser.id
-    },
-    {
-      name: "File Storage",
-      description: "Personal cloud storage",
-      status: "planned",
-      is_public: true,
-      owner_id: currentUser.id
-    },
-    {
-      name: "Application Hub",
-      description: "Host web applications",
-      status: "planned",
-      is_public: true,
-      owner_id: currentUser.id
-    },
-    {
-      name: "Database",
-      description: "NEXUS PostgreSQL database",
-      status: "online",
-      is_public: true,
-      owner_id: currentUser.id
-    }
+  $("healthList").textContent = "Checking database and storage...";
+  const [services,apps,files] = await Promise.all([
+    db.from("services").select("id",{count:"exact",head:true}).eq("owner_id",currentUser.id),
+    db.from("nexus_apps").select("id",{count:"exact",head:true}),
+    db.storage.from(STORAGE_BUCKET).list(currentUser.id,{limit:100})
+  ]);
+  $("statServices").textContent = services.error ? "—" : services.count ?? 0;
+  $("statApps").textContent = apps.error ? "—" : apps.count ?? 0;
+  const fileCount = files.error ? "—" : (files.data || []).filter(x => x.name).length;
+  $("statFiles").textContent = fileCount;
+  const lines = [
+    ["Database",services.error ? "Needs attention: "+services.error.message : "Connected"],
+    ["Application records",apps.error ? "Needs setup: "+apps.error.message : "Connected"],
+    ["Private storage",files.error ? "Needs setup: "+files.error.message : "Connected"]
   ];
-
-  const { error: insertError } = await db
-    .from("services")
-    .insert(defaults);
-
-  if (insertError) {
-    adminMessage.textContent = insertError.message;
-  }
-}
-
-// ========================================
-// LOAD PUBLIC + OWNER SERVICES
-// ========================================
-
-async function loadServices() {
-
-  servicesContainer.textContent = "Loading services...";
-
-  const { data, error } = await db
-    .from("services")
-    .select("id,name,description,status,is_public,owner_id")
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    servicesContainer.textContent =
-      "Unable to load services: " + error.message;
-    return;
-  }
-
-  servicesContainer.replaceChildren();
-
-  if (!data || data.length === 0) {
-    servicesContainer.textContent =
-      "No published services yet.";
-    return;
-  }
-
-  data.forEach(service => {
-
-    const card = document.createElement("div");
-    card.className = "card";
-
-    const title = document.createElement("h3");
-    title.textContent = service.name;
-
-    const description = document.createElement("p");
-    description.textContent = service.description || "";
-
-    const status = document.createElement("p");
-    status.className =
-      service.status === "online" ? "online" : "planned";
-    status.textContent = "● " + service.status;
-
-    card.append(title, description, status);
-    servicesContainer.appendChild(card);
-
+  const host = $("healthList"); host.replaceChildren();
+  lines.forEach(([label,status]) => {
+    const p = document.createElement("p");
+    p.append(safeText("strong",label+": "),safeText("span",status,status.startsWith("Connected")?"status":"warning"));
+    host.append(p);
   });
 }
+$("refreshButton").addEventListener("click",refreshDashboard);
 
-// ========================================
-// LOAD ADMIN SERVICES
-// ========================================
-
-async function loadAdminServices() {
-
-  if (!currentUser) return;
-
-  const { data, error } = await db
-    .from("services")
-    .select("*")
-    .eq("owner_id", currentUser.id)
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    manageContainer.textContent = error.message;
-    return;
-  }
-
-  manageContainer.replaceChildren();
-
-  if (!data || data.length === 0) {
-    manageContainer.textContent = "No services yet.";
-    return;
-  }
-
-  data.forEach(service => {
-
-    const card = document.createElement("div");
-    card.className = "card";
-
-    const title = document.createElement("h3");
-    title.textContent = service.name;
-
-    const description = document.createElement("p");
-    description.textContent = service.description || "";
-
-    const details = document.createElement("p");
-    details.textContent =
-      "Status: " + service.status +
-      " | " + (service.is_public ? "Public" : "Private");
-
-    const edit = document.createElement("button");
-    edit.textContent = "Edit";
-    edit.addEventListener("click", () => editService(service));
-
-    const remove = document.createElement("button");
-    remove.textContent = "Delete";
-    remove.className = "danger";
-    remove.addEventListener("click", () => deleteService(service.id));
-
-    card.append(title, description, details, edit, remove);
-    manageContainer.appendChild(card);
-
+async function loadFiles() {
+  const host = $("fileList"); host.textContent = "Loading files...";
+  const {data,error} = await db.storage.from(STORAGE_BUCKET).list(currentUser.id,{limit:100,sortBy:{column:"created_at",order:"desc"}});
+  if (error) { host.textContent = "Storage error: "+error.message+" — check the SQL setup and bucket."; $("storageCount").textContent="Unavailable"; return; }
+  const files = (data || []).filter(x => x.name && x.id);
+  $("storageCount").textContent = files.length+" files";
+  host.replaceChildren();
+  if (!files.length) { host.append(safeText("div","Your private storage is empty.","empty")); return; }
+  files.forEach(file => {
+    const path = currentUser.id+"/"+file.name;
+    const row = document.createElement("div"); row.className="fileitem";
+    const meta = document.createElement("div"); meta.className="filemeta";
+    meta.append(safeText("strong",file.name),safeText("span",formatBytes(file.metadata?.size || 0),"tiny"));
+    const actions = document.createElement("div"); actions.className="row";
+    const download = safeText("button","Download","small");
+    download.addEventListener("click",async()=>{
+      const {data,error}=await db.storage.from(STORAGE_BUCKET).download(path);
+      if(error) return say("storageMessage",error.message,"error");
+      const url=URL.createObjectURL(data); const a=document.createElement("a"); a.href=url; a.download=file.name; a.click(); URL.revokeObjectURL(url);
+    });
+    const del = safeText("button","Delete","danger small");
+    del.addEventListener("click",async()=>{
+      if(!confirm("Delete "+file.name+"?")) return;
+      const {error}=await db.storage.from(STORAGE_BUCKET).remove([path]);
+      if(error) say("storageMessage",error.message,"error"); else {say("storageMessage","File deleted.");loadFiles();refreshDashboard();}
+    });
+    actions.append(download,del); row.append(meta,actions); host.append(row);
   });
 }
-
-// ========================================
-// ADD / UPDATE SERVICE
-// ========================================
-
-document.getElementById("serviceForm")
-.addEventListener("submit", async (event) => {
-
-  event.preventDefault();
-
-  if (!currentUser) return;
-
-  const service = {
-    name: document.getElementById("serviceName").value.trim(),
-    description: document.getElementById("serviceDescription").value.trim(),
-    status: document.getElementById("serviceStatus").value,
-    is_public: document.getElementById("servicePublic").checked
-  };
-
-  if (!service.name) return;
-
-  adminMessage.textContent = "Saving...";
-
-  let result;
-
-  if (editingId) {
-
-    result = await db
-      .from("services")
-      .update(service)
-      .eq("id", editingId)
-      .eq("owner_id", currentUser.id);
-
-  } else {
-
-    result = await db
-      .from("services")
-      .insert({
-        ...service,
-        owner_id: currentUser.id
-      });
-
+$("uploadButton").addEventListener("click",async()=>{
+  const selected=[...$("fileInput").files];
+  if(!selected.length) return say("storageMessage","Choose at least one file first.");
+  $("uploadButton").disabled=true; say("storageMessage","Uploading...");
+  for(const file of selected){
+    const clean=file.name.replace(/[^\w.\-() ]/g,"_");
+    const path=currentUser.id+"/"+Date.now()+"_"+clean;
+    const {error}=await db.storage.from(STORAGE_BUCKET).upload(path,file,{upsert:false});
+    if(error){say("storageMessage","Upload failed: "+error.message,"error");$("uploadButton").disabled=false;return;}
   }
+  $("fileInput").value=""; $("uploadButton").disabled=false; say("storageMessage","Upload complete."); await loadFiles(); refreshDashboard();
+});
+$("reloadFiles").addEventListener("click",loadFiles);
 
-  if (result.error) {
-    adminMessage.textContent = result.error.message;
-    return;
-  }
+async function loadApps() {
+  const host=$("appList"); host.textContent="Loading applications...";
+  const {data,error}=await db.from("nexus_apps").select("*").order("created_at",{ascending:false});
+  host.replaceChildren();
+  if(error){host.append(safeText("div","Could not load apps: "+error.message,"empty"));return;}
+  if(!data?.length){host.append(safeText("div","No applications added yet.","empty"));return;}
+  data.forEach(app=>{
+    const card=document.createElement("div");card.className="card";
+    card.append(safeText("h3",app.name),safeText("p",app.description||app.category||"Web application"));
+    const row=document.createElement("div");row.className="row";
+    const launch=safeText("button","Launch","small");launch.addEventListener("click",()=>window.open(app.url,"_blank","noopener,noreferrer"));
+    const edit=safeText("button","Edit","secondary small");edit.addEventListener("click",()=>editApp(app));
+    const del=safeText("button","Delete","danger small");del.addEventListener("click",()=>deleteApp(app.id));
+    row.append(launch,edit,del);card.append(row);host.append(card);
+  });
+}
+function resetAppForm(){editingAppId=null;$("appForm").reset();$("appFormTitle").textContent="Add an application";$("appSaveButton").textContent="Save application";$("appCancelButton").classList.add("hidden");}
+function editApp(a){editingAppId=a.id;$("appName").value=a.name;$("appUrl").value=a.url;$("appCategory").value=a.category||"";$("appDescription").value=a.description||"";$("appFormTitle").textContent="Edit application";$("appSaveButton").textContent="Update application";$("appCancelButton").classList.remove("hidden");}
+$("appCancelButton").addEventListener("click",resetAppForm);
+$("appForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const item={name:$("appName").value.trim(),url:$("appUrl").value.trim(),category:$("appCategory").value.trim(),description:$("appDescription").value.trim()};
+  if(!/^https:\/\/|^http:\/\//i.test(item.url)) return say("appMessage","Enter a valid http or https URL.","error");
+  const query=editingAppId?db.from("nexus_apps").update(item).eq("id",editingAppId):db.from("nexus_apps").insert({...item,owner_id:currentUser.id});
+  const {error}=await query;
+  if(error)return say("appMessage",error.message,"error");
+  resetAppForm();say("appMessage","Application saved.");loadApps();refreshDashboard();
+});
+async function deleteApp(id){if(!confirm("Delete this application?"))return;const {error}=await db.from("nexus_apps").delete().eq("id",id);say("appMessage",error?error.message:"Application deleted.",error?"error":"");loadApps();refreshDashboard();}
 
-  adminMessage.textContent = "Service saved successfully.";
+async function loadAdminServices(){
+  const host=$("manageServices");host.textContent="Loading services...";
+  const {data,error}=await db.from("services").select("*").eq("owner_id",currentUser.id).order("created_at",{ascending:false});
+  host.replaceChildren();
+  if(error){host.append(safeText("div",error.message,"empty"));return;}
+  if(!data?.length){host.append(safeText("div","No services yet.","empty"));return;}
+  data.forEach(s=>{
+    const row=document.createElement("div");row.className="fileitem";
+    const meta=document.createElement("div");meta.className="filemeta";
+    meta.append(safeText("strong",s.name),safeText("span",`${s.status} · ${s.is_public?"Public":"Private"}`,"tiny"));
+    const actions=document.createElement("div");actions.className="row";
+    const edit=safeText("button","Edit","secondary small");edit.addEventListener("click",()=>editService(s));
+    const del=safeText("button","Delete","danger small");del.addEventListener("click",()=>deleteService(s.id));
+    actions.append(edit,del);row.append(meta,actions);host.append(row);
+  });
+}
+function resetServiceForm(){editingServiceId=null;$("serviceForm").reset();$("serviceFormTitle").textContent="Add a service";$("serviceSaveButton").textContent="Add service";$("serviceCancelButton").classList.add("hidden");}
+function editService(s){editingServiceId=s.id;$("serviceName").value=s.name;$("serviceDescription").value=s.description||"";$("serviceStatus").value=s.status;$("servicePublic").checked=!!s.is_public;$("serviceFormTitle").textContent="Edit service";$("serviceSaveButton").textContent="Update service";$("serviceCancelButton").classList.remove("hidden");}
+$("serviceCancelButton").addEventListener("click",resetServiceForm);
+$("serviceForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const item={name:$("serviceName").value.trim(),description:$("serviceDescription").value.trim(),status:$("serviceStatus").value,is_public:$("servicePublic").checked};
+  const query=editingServiceId?db.from("services").update(item).eq("id",editingServiceId):db.from("services").insert({...item,owner_id:currentUser.id});
+  const {error}=await query;
+  if(error)return say("serviceMessage",error.message,"error");
+  resetServiceForm();say("serviceMessage","Service saved.");loadAdminServices();loadPublicServices();refreshDashboard();
+});
+async function deleteService(id){if(!confirm("Delete this service?"))return;const {error}=await db.from("services").delete().eq("id",id);say("serviceMessage",error?error.message:"Service deleted.",error?"error":"");loadAdminServices();loadPublicServices();refreshDashboard();}
 
-  resetForm();
-  await refreshServices();
-
+async function loadApiLinks(){
+  const host=$("apiList");host.textContent="Loading endpoints...";
+  const {data,error}=await db.from("nexus_api_links").select("*").order("created_at",{ascending:false});
+  host.replaceChildren();
+  if(error){host.append(safeText("div",error.message,"empty"));return;}
+  if(!data?.length){host.append(safeText("div","No endpoints saved yet.","empty"));return;}
+  data.forEach(api=>{
+    const row=document.createElement("div");row.className="fileitem";
+    const meta=document.createElement("div");meta.className="filemeta";
+    meta.append(safeText("strong",api.name+" · "+api.method),safeText("span",api.url,"tiny"),safeText("p",api.description||"","tiny"));
+    const actions=document.createElement("div");actions.className="row";
+    const copy=safeText("button","Copy URL","small secondary");copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(api.url);say("apiMessage","URL copied.");}catch{say("apiMessage","Clipboard access unavailable.","error");}});
+    const del=safeText("button","Delete","small danger");del.addEventListener("click",async()=>{if(!confirm("Delete this endpoint record?"))return;const {error}=await db.from("nexus_api_links").delete().eq("id",api.id);say("apiMessage",error?error.message:"Endpoint deleted.",error?"error":"");loadApiLinks();});
+    actions.append(copy,del);row.append(meta,actions);host.append(row);
+  });
+}
+$("apiForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const item={name:$("apiName").value.trim(),method:$("apiMethod").value,url:$("apiUrl").value.trim(),description:$("apiDescription").value.trim(),owner_id:currentUser.id};
+  const {error}=await db.from("nexus_api_links").insert(item);
+  if(error)return say("apiMessage",error.message,"error");
+  $("apiForm").reset();say("apiMessage","Endpoint saved.");loadApiLinks();
 });
 
-// ========================================
-// EDIT SERVICE
-// ========================================
-
-function editService(service) {
-
-  editingId = service.id;
-
-  document.getElementById("serviceName").value =
-    service.name;
-
-  document.getElementById("serviceDescription").value =
-    service.description || "";
-
-  document.getElementById("serviceStatus").value =
-    service.status;
-
-  document.getElementById("servicePublic").checked =
-    service.is_public;
-
-  document.getElementById("formTitle").textContent =
-    "Edit service";
-
-  document.getElementById("saveButton").textContent =
-    "Update service";
-
-  document.getElementById("cancelButton")
-    .classList.remove("hidden");
-
-  document.getElementById("serviceName").focus();
-
+async function checkDatabase(){
+  $("dbStatus").textContent="Testing...";
+  const {error}=await db.from("services").select("id",{count:"exact",head:true});
+  $("dbStatus").textContent=error?"Connection failed: "+error.message:"Connected successfully. PostgreSQL API is responding.";
 }
+$("dbCheckButton").addEventListener("click",checkDatabase);
 
-// ========================================
-// DELETE SERVICE
-// ========================================
-
-async function deleteService(id) {
-
-  if (!currentUser) return;
-
-  if (!confirm("Are you sure you want to delete this service?")) {
+async function initialize(){
+  if(!validConfig()){
+    $("publicServices").textContent="Supabase setup needed: add your Project URL and publishable key in the configuration section near the bottom of this file.";
+    say("authMessage","Supabase credentials are not configured yet.","warning");
     return;
   }
-
-  const { error } = await db
-    .from("services")
-    .delete()
-    .eq("id", id)
-    .eq("owner_id", currentUser.id);
-
-  if (error) {
-    adminMessage.textContent = error.message;
-    return;
-  }
-
-  adminMessage.textContent = "Service deleted.";
-  await refreshServices();
-
-}
-
-// ========================================
-// RESET FORM
-// ========================================
-
-function resetForm() {
-
-  editingId = null;
-
-  document.getElementById("serviceForm").reset();
-
-  document.getElementById("formTitle").textContent =
-    "Add a service";
-
-  document.getElementById("saveButton").textContent =
-    "Add service";
-
-  document.getElementById("cancelButton")
-    .classList.add("hidden");
-
-}
-
-document.getElementById("cancelButton")
-.addEventListener("click", resetForm);
-
-// ========================================
-// REFRESH EVERYTHING
-// ========================================
-
-async function refreshServices() {
-
-  await loadServices();
-
-  if (currentUser) {
-    await loadAdminServices();
-  }
-
-}
-
-// ========================================
-// AUTH STATE
-// ========================================
-
-db.auth.onAuthStateChange((_event, session) => {
-
-  currentUser = session?.user || null;
-
+  const {data,error}=await db.auth.getSession();
+  if(error){say("authMessage",error.message,"error");return;}
+  currentUser=data.session?.user||null;
   showAccount();
-
-  if (currentUser) {
-    seedServices().then(refreshServices);
-  } else {
-    refreshServices();
-    manageContainer.textContent = "";
-  }
-
+  if(currentUser){await loadPublicServices();await refreshDashboard();}
+  else await loadPublicServices();
+}
+db.auth.onAuthStateChange((_event,session)=>{
+  currentUser=session?.user||null;showAccount();
+  if(currentUser){loadPublicServices();refreshDashboard();}
+  else{loadPublicServices();}
 });
-
-// ========================================
-// INITIAL LOAD
-// ========================================
-
-async function initialize() {
-
-  const { data, error } = await db.auth.getSession();
-
-  if (error) {
-    message.textContent = error.message;
-    return;
-  }
-
-  currentUser = data.session?.user || null;
-
-  showAccount();
-
-  if (currentUser) {
-    await seedServices();
-  }
-
-  await refreshServices();
-
-}
-
 initialize();
-
 </script>
-
 </body>
 </html>
