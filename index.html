@@ -5,76 +5,203 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NEXUS | Personal Cloud</title>
+
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
-  padding: 35px;
+  padding: 30px;
   background: #090d18;
   color: #e8edff;
   font-family: Arial, sans-serif;
 }
+
 header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   border-bottom: 1px solid #273047;
-  padding-bottom: 22px;
+  padding-bottom: 20px;
 }
-h1 { letter-spacing: 5px; color: #8ca5ff; }
-.status { color: #68e6a3; font-size: 13px; }
-main { max-width: 1000px; margin: 65px auto; }
-h2 { font-size: 32px; }
-p { color: #9da9c3; }
+
+h1 {
+  letter-spacing: 5px;
+  color: #8ca5ff;
+}
+
+.status {
+  color: #68e6a3;
+  font-size: 13px;
+}
+
+main {
+  max-width: 1000px;
+  margin: 55px auto;
+}
+
+h2 {
+  font-size: 27px;
+}
+
+p {
+  color: #9da9c3;
+  line-height: 1.6;
+}
+
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit,minmax(210px,1fr));
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 18px;
-  margin-top: 35px;
+  margin-top: 25px;
 }
+
 .card {
   background: #121a2b;
   border: 1px solid #293650;
-  padding: 25px;
+  padding: 24px;
   border-radius: 14px;
 }
-.card h3 { color: #9bb0ff; }
+
+.card h3 {
+  color: #9bb0ff;
+}
+
+.service-status {
+  color: #68e6a3;
+  font-size: 13px;
+}
+
 footer {
   margin-top: 70px;
   color: #64718d;
   text-align: center;
 }
+
 </style>
 </head>
+
 <body>
+
 <header>
   <h1>NEXUS</h1>
   <div class="status">● PERSONAL CLOUD</div>
 </header>
+
 <main>
+
   <p>YOUR DIGITAL INFRASTRUCTURE</p>
   <h2>Welcome to NEXUS.</h2>
   <p>One place for your applications, data and digital projects.</p>
 
-  <div class="grid">
-    <div class="card">
-      <h3>01 / Applications</h3>
-      <p>Your future web applications.</p>
+  <section>
+    <h2>My Applications</h2>
+
+    <div class="grid">
+      <div class="card">
+        <h3>01 / Applications</h3>
+        <p>Your future web applications.</p>
+      </div>
+
+      <div class="card">
+        <h3>02 / Storage</h3>
+        <p>Your personal file storage.</p>
+      </div>
+
+      <div class="card">
+        <h3>03 / Database</h3>
+        <p>Your data infrastructure.</p>
+      </div>
+
+      <div class="card">
+        <h3>04 / Developer</h3>
+        <p>Your APIs and projects.</p>
+      </div>
     </div>
-    <div class="card">
-      <h3>02 / Storage</h3>
-      <p>Your personal file storage.</p>
+  </section>
+
+  <section>
+    <h2>Cloud Services</h2>
+    <p>Live information from your NEXUS database.</p>
+
+    <div id="services" class="grid">
+      <p>Connecting to database...</p>
     </div>
-    <div class="card">
-      <h3>03 / Database</h3>
-      <p>Your data infrastructure.</p>
-    </div>
-    <div class="card">
-      <h3>04 / Developer</h3>
-      <p>Your APIs and projects.</p>
-    </div>
-  </div>
+  </section>
+
 </main>
-<footer>NEXUS · Built independently</footer>
+
+<footer>
+  NEXUS · Built independently · 2026
+</footer>
+
+<script>
+
+// SUPABASE CONFIGURATION
+const SUPABASE_URL = "https://eijuvurefihosfgxzpab.supabase.co/rest/v1/";
+const SUPABASE_KEY = "sb_publishable_Z4Q5hVyPgn_ymU0eH0H2Jw_ZCbh7D7G";
+
+// LOAD SERVICES FROM DATABASE
+async function loadServices() {
+
+  const container = document.getElementById("services");
+
+  try {
+
+    const response = await fetch(
+      `${SUPABASE_URL}/rest/v1/services?select=name,description,status`,
+      {
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`
+        }
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("Database connection failed");
+    }
+
+    const services = await response.json();
+
+    container.replaceChildren();
+
+    services.forEach(service => {
+
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const heading = document.createElement("h3");
+      heading.textContent = service.name;
+
+      const description = document.createElement("p");
+      description.textContent = service.description || "";
+
+      const status = document.createElement("p");
+      status.className = "service-status";
+      status.textContent = "● " + service.status;
+
+      card.append(heading, description, status);
+
+      container.appendChild(card);
+
+    });
+
+  } catch (error) {
+
+    container.textContent =
+      "Unable to connect to NEXUS database.";
+
+    console.error(error);
+
+  }
+}
+
+loadServices();
+
+</script>
+
 </body>
 </html>
